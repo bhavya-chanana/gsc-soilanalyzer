@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta
+
 from PIL import Image
 import numpy as np
 from geopy.geocoders import Nominatim
@@ -80,18 +82,12 @@ def get_weather(city, time):
     # visual crossing API key
     api_key = config.visualcrossing_api_key
 
-    # split time parameter -- take from database
-    date_string, time_part = time.split(' ')
+    # the next 30 days, starting from the date in the time parameter
+    start = datetime.strptime(time.split(' ')[0], '%Y-%m-%d').date()
+    end = start + timedelta(days=30)
 
-    # Further splitting the date
-    year, month, day = date_string.split('-')
-    
-    future_month = int(month) + 1
-    if future_month > 12:
-        future_month = future_month - 12
-    future_month = str(future_month)
-
-    base_url = f"https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/{city}%2C%20TN%2C%20IN/{date_string}/{year}-{future_month}-{day}?unitGroup=metric&key={api_key}&include=fcst"
+    # "TN, IN" looks the city up in Tamil Nadu, India: change it for other places
+    base_url = f"https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/{city}%2C%20TN%2C%20IN/{start}/{end}?unitGroup=metric&key={api_key}&include=fcst"
     
     # complete_url = f"{base_url}lat={lat}&lon={lon}&appid={api_key}&units=metric"
     response = requests.get(base_url)

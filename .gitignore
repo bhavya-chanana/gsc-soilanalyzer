@@ -1,2 +1,11 @@
 # virtual env
 gsc24/
+.venv/
+
+# keys: keep these out of git
+.env
+.streamlit/secrets.toml
+
+# Python cache
+__pycache__/
+*.pyc

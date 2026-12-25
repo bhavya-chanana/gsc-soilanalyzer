@@ -10,29 +10,63 @@ GSC Soil Analyzer is a web application developed for the Google Developers Solut
 - **Soil Analysis**: Utilizes machine learning to assess soil quality.
 - **Crop Recommendations**: Offers tailored crop suggestions based on soil data.
 
-## Getting Started
+## Run it yourself
 
-### Prerequisites
+You need Python 3.9 to 3.11, a Postgres database and two free API keys. The Raspberry Pi sensor is optional: you can also upload a photo of the soil or type the values in.
 
-- Python 3.9.13**************************
-- Streamlit
+### 1. Get the code and install it
 
-### Installation
-
-1. Clone the repository:
-git clone https://github.com/denxxs/gsc-soilanalyzer.git
-
-2. Install required packages:
+```bash
+git clone https://github.com/bhavya-chanana/gsc-soilanalyzer.git
+cd gsc-soilanalyzer
+python3 -m venv .venv
+source .venv/bin/activate        # on Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+```
 
-3. Optional - Download the Client side app: if you are using our sensor raspberrypi4 with tcs3200 and dht11 sensors -- https://github.com/Quantum2511/gsc-client-side-knowURsoil
+### 2. Get a database and two keys
 
+| Value in `.env` | What it's for | Where to get it |
+|---|---|---|
+| `DATABASE_URL` | Accounts and soil readings | A Postgres database, for example a free project on [Neon](https://neon.com). Copy its connection string. |
+| `VISUALCROSSING_API_KEY` | Local weather for the next 30 days | The account page on [Visual Crossing](https://www.visualcrossing.com/account) |
+| `GEMINI_API_KEY` | The chatbot | [Google AI Studio](https://aistudio.google.com/api-keys) |
 
-### Usage
+### 3. Put them in a `.env` file
 
-To run the Streamlit application:
+```bash
+cp .env.example .env
+```
+
+Open `.env` and replace the placeholders with your own values. Git ignores this file, so your keys stay on your machine.
+
+### 4. Create the tables
+
+```bash
+psql "your-connection-string" -f schema.sql
+```
+
+Without `psql`, paste the contents of [`schema.sql`](schema.sql) into your database's SQL editor. It makes two tables: `auth` for accounts and `npk` for soil readings.
+
+### 5. Start the app
+
+```bash
 streamlit run app.py
+```
 
+It opens at http://localhost:8501. Create an account in the sidebar, then choose **Crop Recommendation** or the chatbot. Allow location access when the browser asks, because the weather depends on it.
+
+Use a throwaway password: this is a demo, and it stores passwords as plain text.
+
+### Optional: the Raspberry Pi sensor
+
+To send readings from a Raspberry Pi 4 with a TCS3200 color sensor and a DHT11 sensor, set up the [client app](https://github.com/bhavya-chanana/gsc-client-side-knowURsoil) with the same `DATABASE_URL`. Then choose **Get User from Sensor** in this app.
+
+### Good to know
+
+- The weather lookup adds "TN, IN" (Tamil Nadu, India) to the city name. For other places, change it in `get_weather` in `functions.py`.
+- The chatbot uses `gemini-flash-latest`. To use another model, set `GEMINI_MODEL` in `.env`.
+- The trained model is already in `models/`. To train it again, run `python cropRecommend.py`.
 
 ## File Structure
 
@@ -40,15 +74,15 @@ streamlit run app.py
 - `Recommendation.py`: Script for generating crop recommendations.
 - `cropRecommend.py`: Handles the model training for crop recommendations.
 - `functions.py`: Contains helper functions used across the application.
-- `config.py`: Configuration settings for the application.
+- `config.py`: Reads the keys from `.env`.
 - `models`: Stores the trained machine learning models.
 - `data`: Contains datasets and data-related resources.
 - `static`: Holds static files like images and CSS.
-- `.env`: Environment variables for configuration.
+- `.env.example`: Template for your own `.env` file.
+- `schema.sql`: Creates the database tables.
 - `.gitignore`, `.gcloudignore`: Configuration files for Git and Google Cloud.
-- `.streamlit`: Streamlit specific configuration files.
 - `requirements.txt`: Lists all Python dependencies.
-- `app.yaml`: Configurations for Google App Engine deployment.
+- `app.yaml`: Google App Engine settings from 2024, not used by the steps above.
 
 ## Dataset
 
